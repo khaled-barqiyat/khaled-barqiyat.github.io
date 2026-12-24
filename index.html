@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>برقيات الإخوة</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#17305c;color:#eef3f8;font:16px/1.7 'Readex Pro',Tahoma,sans-serif}
+main{max-width:520px;margin:auto;padding:24px 16px}
+h1,h2,.stamp{font-family:Lalezar,Tahoma;margin:0}
+h1{font-size:52px;color:#ffc43d}
+.card{background:#eef3f8;color:#14213d;padding:18px;margin:16px 0;border-top:10px dashed #d62839}
+input,textarea,select{width:100%;font:inherit;padding:8px;margin-top:8px;border:0;border-bottom:2px solid #14213d;background:#fff;color:#14213d}
+button{font:600 15px 'Readex Pro',Tahoma;padding:10px 16px;margin:12px 0 0 6px;border:2px solid #14213d;background:#ffc43d;color:#14213d;cursor:pointer}
+#sos{display:block;width:130px;height:130px;border-radius:50%;margin:20px auto;background:#d62839;color:#fff;border-color:#fff;font:30px Lalezar;touch-action:none;user-select:none;transition:scale 1.5s}
+#sos.hold{scale:1.3}
+.stamp{display:inline-block;color:#d62839;font-size:22px;border:4px double;padding:0 12px;rotate:-6deg}
+.chat p{background:#fff;padding:6px 10px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat p.me{background:#ffe7ad}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>برقيات الإخوة</h1>
+<section id="login" class="card">
+<input id="email" type="email" placeholder="الإيميل" dir="ltr">
+<input id="pass" type="password" placeholder="كلمة السر" dir="ltr">
+<button id="enter">ادخل غرفة العمليات</button>
+<p id="err" role="alert"></p>
+</section>
+<section id="app" hidden>
+<h2 id="wins"></h2>
+<div id="compose">
+<button id="sos">الحقني<br></button>
+<p style="text-align:center">دوس مطوّل ثانية ونص للطوارئ</p>
+<div class="card">
+<input id="title" maxlength="60" placeholder="اسم العملية">
+<select id="need"><option>عايز حل</option><option>فكّر معايا</option><option>اسمعني بس</option></select>
+<textarea id="story" rows="3" maxlength="1500" placeholder="احكي"></textarea>
+<button id="send">ابعت البرقية</button>
+</div>
+</div>
+<div id="list"></div>
+<button id="out">خروج</button>
+</section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+// ===== حط بياناتك هنا =====
+const config={apiKey:"AIzaSyC_XRNuWmB7UQ9A4vdL8UvRFUt4zcfehpA",authDomain:"khale-4d68e.firebaseapp.com",projectId:"khale-4d68e",appId:"1:40275825097:web:94c047dcdc3fe800a21818"};
+const OWNER="VTdD6Em5F9clVc6o44grdF3fVWR2";
+// ==========================
+firebase.initializeApp(config);
+const auth=firebase.auth(), col=firebase.firestore().collection('m');
+const $=id=>document.getElementById(id);
+const el=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
+const oops=()=>alert('حصلت مشكلة، ما اتحفظتش. جرّب تاني.');
+let me,stop;
+
+$('enter').onclick=()=>auth.signInWithEmailAndPassword($('email').value.trim(),$('pass').value).catch(()=>$('err').textContent='الإيميل أو كلمة السر غلط، أو الإعداد لسه ناقص.');
+$('out').onclick=()=>auth.signOut();
+auth.onAuthStateChanged(user=>{
+  if(stop)stop();
+  $('list').textContent='';
+  me=user&&user.uid;
+  $('login').hidden=!!me; $('app').hidden=!me; $('compose').hidden=me===OWNER;
+  if(me)stop=(me===OWNER?col:col.where('uid','==',me)).onSnapshot(draw,oops);
+});
+
+async function send(title,story,need){
+  await col.add({uid:me,from:auth.currentUser.email.split('@')[0],title,story,need,st:'وصلت',chat:[],at:Date.now()});
+}
+$('send').onclick=()=>{
+  const t=$('title').value.trim(), s=$('story').value.trim();
+  if(!t||!s)return alert('اكتب اسم العملية واحكي.');
+  send(t,s,$('need').value).then(()=>$('title').value=$('story').value='').catch(oops);
+};
+let timer;
+const cancel=()=>{clearTimeout(timer);$('sos').classList.remove('hold')};
+$('sos').onpointerdown=()=>{$('sos').classList.add('hold');timer=setTimeout(()=>{
+  cancel(); if(navigator.vibrate)navigator.vibrate(200);
+  send('طوارئ','محتاجك دلوقتي، كلمني.','الحقني').catch(oops);
+},1500)};
+$('sos').onpointerup=$('sos').onpointerleave=$('sos').onpointercancel=cancel;
+
+function draw(snap){
+  const all=snap.docs.map(d=>({ref:d.ref,...d.data()})).sort((a,b)=>b.at-a.at);
+  $('wins').textContent='عمليات نجحت: '+all.filter(m=>m.st==='اتحلت').length;
+  const drafts={};
+  document.querySelectorAll('[data-id]').forEach(i=>drafts[i.dataset.id]=i.value);
+  const focused=document.activeElement.dataset.id;
+  $('list').textContent='';
+  for(const m of all){
+    const c=el('article','',$('list'));c.className='card';
+    el('span',m.st,c).className='stamp';
+    el('h2',m.title,c);
+    el('small',m.from+'، '+m.need,c);
+    const chat=el('div','',c);chat.className='chat';
+    el('p',m.story,chat);
+    for(const x of m.chat){const p=el('p',x.text,chat);if(x.by===me)p.className='me'}
+    const i=el('input','',c);i.placeholder='اكتب رسالة';i.dataset.id=m.ref.id;i.value=drafts[m.ref.id]||'';
+    if(focused===m.ref.id)setTimeout(()=>i.focus());
+    el('button','ابعت',c).onclick=()=>{
+      const text=i.value.trim(); if(!text)return;
+      i.value='';
+      m.ref.update({chat:firebase.firestore.FieldValue.arrayUnion({by:me,text,at:Date.now()})}).catch(oops);
+    };
+    if(m.st!=='اتحلت')el('button',me===OWNER?'أنا شغال عليها':'اتحلت، جدع',c).onclick=()=>m.ref.update({st:me===OWNER?'خالد شغال عليها':'اتحلت'}).catch(oops);
+  }
+}
+</script>
+</body>
+</html>
