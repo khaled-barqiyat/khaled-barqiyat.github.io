@@ -36,6 +36,7 @@ progress{width:100%;height:18px;accent-color:#d62839}
 <body>
 <main>
 <h1>برقيات الإخوة</h1>
+<p style="margin:0"><b>يعني إيه برقية؟</b> رسالة مستعجلة من أيام جدك، كان بيدفع فيها على الكلمة. إنت هنا ببلاش، فارغي براحتك 📜</p>
 <section id="intro">
 <div id="cover" style="text-align:center">
 <h2>سري للغاية 🤫</h2>
@@ -45,7 +46,7 @@ progress{width:100%;height:18px;accent-color:#d62839}
 <div id="letter" class="card" hidden>
 <p><b>يا شباب، أنا خالد 👋</b></p>
 <p>أيوه أنا، مش حد تاني. عملت الحتة دي عشان لو حد فينا متلخبط في حاجة ما يفضلش ساكت ويقول «عادي».</p>
-<p>مفيش محاضرات ومفيش حد أحسن من حد. قول اللي عندك زي ما هو.</p>
+<p>مش هأنبك ولا هعمل فيها أحسن منك. قول اللي عندك زي ما هو.</p>
 <ul>
 <li>📨 عندك مشكلة؟ ابعتها برقية ونتكلم فيها.</li>
 <li>📚 هتذاكر؟ دوس «بسم الله» والعداد يحسبلك.</li>
@@ -67,9 +68,10 @@ progress{width:100%;height:18px;accent-color:#d62839}
 <h2 id="wins"></h2>
 <div class="card">
 <h2>📚 يلا نذاكر</h2>
+<p>الكتاب مش بيعض، جرّب وافتحه 📖</p>
 <input id="subj" maxlength="30" placeholder="المادة (لو حابب)">
 <input id="want" type="number" min="0.5" max="12" step="0.5" placeholder="ناوي كام ساعة؟">
-<input id="note" maxlength="80" placeholder="ملحوظة">
+<input id="note" maxlength="80" placeholder="ملحوظة (أعذارك مقبولة كتابةً)">
 <button id="study">بسم الله</button>
 <p id="now"></p>
 </div>
@@ -81,6 +83,16 @@ progress{width:100%;height:18px;accent-color:#d62839}
 </div>
 <div class="card" id="board"></div>
 <div class="card" id="diary"></div>
+<div class="card">
+<h2>🍔 الجوايز (ركّز، فيها فلوس)</h2>
+<p>الجايزة لواحد بس: أكتر واحد ذاكر فينا، ولازم كمان يعدّي الحد الأدنى.</p>
+<p><b>الكسبان ياكل، والاتنين التانيين يدفعوا.</b> ومن غير تكشيرة، ومن غير «المحفظة في البنطلون التاني» 👖</p>
+<p>كل أسبوعين: أقل حاجة ١٠ ساعات، والجايزة حاجة بـ ١٠٠ جنيه.</p>
+<p>كل شهر: أقل حاجة ٢٠ ساعة، وأكلة بـ ٢٠٠ لـ ٢٥٠ من ريبابليك أو المطعم اللي الكسبان يختاره.</p>
+<p>تعادل أو محدش وصل؟ مفيش جايزة، وبطنكم هي اللي هتزعل.</p>
+<div id="past"></div>
+</div>
+<div class="card" id="history"></div>
 <div id="compose">
 <button id="sos">الحقني<br></button>
 <p style="text-align:center">دوس مطوّل ثانية ونص للطوارئ</p>
@@ -128,7 +140,7 @@ async function send(title,story,need){
 }
 $('send').onclick=()=>{
   const t=$('title').value.trim(), s=$('story').value.trim();
-  if(!t||!s)return alert('اكتب اسم العملية واحكي.');
+  if(!t||!s)return alert('هتبعت ظرف فاضي؟ اكتب اسم العملية واحكي 😅');
   send(t,s,$('need').value).then(()=>party('📨')).then(()=>$('title').value=$('story').value='').catch(oops);
 };
 let timer;
@@ -167,6 +179,7 @@ function draw(snap){
 
 const room=firebase.firestore().collection('r');
 let rows={},stopRoom=0;
+const opened=new Set();
 const P={[OWNER]:'خالد','6XnE8aZN5KOYkFpNWXDKihXVQ0M2':'صاصا','BrOORQEkJPTE5SG9NTAlElqJgtN2':'عبده'};
 function party(icon){for(let i=0;i<20;i++){const b=el('span',icon,document.body);b.className='bit';b.style.left=Math.random()*95+'vw';b.style.animationDelay=Math.random()+'s';setTimeout(()=>b.remove(),3200)}}
 const day=(n=0)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
@@ -175,7 +188,7 @@ const fmt=m=>Math.floor(m/60)+' س و'+m%60+' د';
 const clock=t=>new Date(t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
 const since=()=>(day().getDay()+1)%7;
 const sum=(u,from,to)=>((rows[u]||{}).log||[]).filter(x=>key(x.a)>=key(from)&&key(x.a)<=key(to)).reduce((t,x)=>t+x.m,0);
-const top=(from,to)=>{const l=Object.keys(P).map(u=>[u,sum(u,from,to)]).sort((a,b)=>b[1]-a[1]);return l[0][1]>l[1][1]?l[0]:null};
+const best=(from,to)=>{const l=Object.keys(P).map(u=>[u,sum(u,from,to)]).sort((a,b)=>b[1]-a[1]);return l[0][1]>l[1][1]?l[0]:null};
 function streak(u){let n=0,safe={};for(let i=0;i<365;i++){const d=day(i);if(sum(u,d,d)>=60){n++;continue}if(!i)continue;const w=key(day(i+(d.getDay()+1)%7));if(safe[w])break;safe[w]=1}return n}
 function tick(){
   if(!me)return;
@@ -185,7 +198,7 @@ function tick(){
   $('now').textContent=c?'العداد شغال من '+clock(c.a)+'، عدّى '+fmt(Math.floor((Date.now()-c.a)/60000)):'';
   const B=$('board');B.textContent='';
   el('h2','🏆 الترتيب',B);
-  const lead=top(t,t),last=top(day(since()+7),day(since()+1));
+  const lead=best(t,t),last=best(day(since()+7),day(since()+1));
   if(lead){const x=(rows[lead[0]]||{}).title;el('p','👑 متصدر النهارده: '+P[lead[0]]+(x&&x.d===key(t)?'، وممنوع تنده عليه غير «'+x.t+'»':''),B)}
   if(last){const x=(rows[last[0]]||{}).wtitle;el('p','🦁 وحش الأسبوع اللي فات: '+P[last[0]]+(x&&x.w===key(ws)?'، اسمه طول الأسبوع «'+x.t+'»':''),B)}
   Object.keys(P).sort((a,b)=>sum(b,ws,t)-sum(a,ws,t)).forEach((u,i)=>{
@@ -199,12 +212,27 @@ function tick(){
   const all=Object.keys(P).reduce((a,u)=>a+sum(u,ws,t),0);
   el('p',all?'🎯 هدف الشلة: '+fmt(all)+' من ١٥ ساعة':'إيه يا رجالة؟ الكتب عملت إيه فيكم؟ 📕',B);
   for(const [name,from,min,prize] of [['نص الشهر',half,600,'حاجة بـ ١٠٠ جنيه'],['الشهر',month,1200,'أكلة بـ ٢٠٠ لـ ٢٥٠ من ريبابليك أو المطعم اللي يختاره']]){
-    const w=top(from,t);el('p','🍔 جايزة '+name+' ('+prize+'، وأقل حاجة '+min/60+' ساعة): '+(w&&w[1]>=min?P[w[0]]+' كسبانها لحد دلوقتي':'لسه محدش جابها'),B);
+    const w=best(from,t);el('p','🍔 جايزة '+name+' ('+prize+'، وأقل حاجة '+min/60+' ساعة): '+(w&&w[1]>=min?P[w[0]]+' كسبانها لحد دلوقتي':'لسه محدش جابها'),B);
   }
   const week=last&&last[0]===me&&(mine.wtitle||{}).w!==key(ws);
   $('pick').hidden=!(week||lead&&lead[0]===me);
   $('pick').dataset.w=week?key(ws):'';
   $('ph').textContent=week?'كسبت الأسبوع اللي فات، نقّي لقبك 🦁':'إنت الأول النهارده، نقّي لقبك 👑';
+  const P2=$('past');P2.textContent='';
+  const prevHalf=t.getDate()>15?[month,new Date(t.getFullYear(),t.getMonth(),15,12)]:[new Date(t.getFullYear(),t.getMonth()-1,16,12),new Date(t.getFullYear(),t.getMonth(),0,12)];
+  const prevMonth=[new Date(t.getFullYear(),t.getMonth()-1,1,12),new Date(t.getFullYear(),t.getMonth(),0,12)];
+  for(const [name,range,min] of [['الأسبوعين',prevHalf,600],['الشهر',prevMonth,1200]]){
+    const w=best(...range);el('p','🧾 آخر كسبان في '+name+': '+(w&&w[1]>=min?P[w[0]]+' ('+fmt(w[1])+')، واللي ما دفعش يدفع':'محدش'),P2);
+  }
+  const H=$('history');H.textContent='';
+  el('h2','🗂️ الأرشيف: مين ذاكر ومين كان «هيبدأ من بكرة»',H);
+  for(const u of Object.keys(P)){
+    const box=el('details','',H);box.open=opened.has(u);box.ontoggle=()=>box.open?opened.add(u):opened.delete(u);
+    const log=[...((rows[u]||{}).log||[])].reverse();
+    el('summary',P[u]+'، الإجمالي '+fmt(log.reduce((a,x)=>a+x.m,0)),box);
+    for(const x of log)el('p',new Date(x.a).toLocaleDateString('ar-EG')+'، '+x.subject+'، من '+clock(x.a)+' لـ '+clock(x.b)+'، '+fmt(x.m),box);
+    if(!log.length)el('p','فاضي، ولا حتى تراب 🕸️',box);
+  }
   const D=$('diary');D.textContent='';
   el('h2','📒 دفترك النهارده: '+fmt(sum(me,t,t)),D);
   (mine.log||[]).filter(x=>key(x.a)===key(t)).forEach((x,i)=>el('p',(i+1)+'. '+x.subject+'، من '+clock(x.a)+' لـ '+clock(x.b)+'، '+fmt(x.m)+(x.want?' (كنت ناوي '+x.want+' س)':'')+(x.note?'، '+x.note:''),D));
