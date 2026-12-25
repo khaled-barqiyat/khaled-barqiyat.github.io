@@ -75,6 +75,21 @@ progress{width:100%;height:18px;accent-color:#d62839}
 <button id="study">بسم الله</button>
 <p id="now"></p>
 </div>
+<button id="bell">🔔 فعّل الإشعارات</button>
+<div class="card" id="ask" hidden>
+<h2>🗓️ سؤال الخميس</h2>
+<p id="q"></p>
+<textarea id="ans" rows="3" maxlength="1000" placeholder="جاوب براحتك، محدش هيشوفها غيرك إنت وخالد"></textarea>
+<button id="sendq">ابعت الإجابة</button>
+</div>
+<div class="card" id="harvest"></div>
+<div class="card">
+<h2>👑 الألقاب وإزاي تاخدها</h2>
+<p><b>متصدر اليوم:</b> ذاكر أكتر واحد النهارده، واختار لقبك. حد عداك؟ اللقب طار 🕊️</p>
+<p><b>وحش الأسبوع:</b> الأول في الأسبوع يختار لقب، والباقيين ينادوه بيه أسبوع كامل.</p>
+<p><b>الصاروخ 🚀:</b> أكتر واحد زاد عن أسبوعه اللي فات.</p>
+<p>كبير المجال، معلم المجال، عم الناس، الدكتور، الباشمهندس، الأسطورة، نمبر وان، الريس، وحش الكون، معالي الباشا، أو ألّف لقبك.</p>
+</div>
 <div class="card" id="pick" hidden>
 <h2 id="ph"></h2>
 <input id="nick" list="nicks" maxlength="25" placeholder="اختار أو اكتب لقبك">
@@ -82,6 +97,17 @@ progress{width:100%;height:18px;accent-color:#d62839}
 <button id="setn">ده لقبي</button>
 </div>
 <div class="card" id="board"></div>
+<div class="card">
+<h2>🎲 مهمة النهارده</h2><p id="task"></p>
+<button id="cant">🆘 مش قادر النهارده</button>
+<h2>🎡 عجلة العقاب</h2><button id="spin">لف العجلة</button><p id="spun"></p>
+<h2>🎯 وعد الصبح</h2><input id="ph2" type="number" min="1" max="12" placeholder="ناوي كام ساعة النهارده؟"><button id="vow">أوعدكم</button>
+<h2>⏰ العد التنازلي</h2><input id="exam" type="date"><button id="setx">ده ميعاد الامتحان</button>
+<h2>🎤 حيطة القفشات</h2><input id="quip" maxlength="120" placeholder="إفيه حصل بينا"><button id="addq">علّقه</button>
+<h2>📸 ألبوم الإنجازات</h2><input id="win" maxlength="120" placeholder="حاجة حلوة عملتها"><button id="addw">سجّلها</button>
+<h2>⏳ كبسولة الزمن</h2><textarea id="cap" rows="2" maxlength="600" placeholder="رسالة لنفسك تتفتح ١ أغسطس ٢٠٢٧ (بلاش أسرار)"></textarea><button id="setc">اقفل عليها</button>
+<div id="extra"></div>
+</div>
 <div class="card" id="diary"></div>
 <div class="card">
 <h2>🍔 الجوايز (ركّز، فيها فلوس)</h2>
@@ -127,12 +153,12 @@ $('go').onclick=()=>{seen=true;$('intro').hidden=true;$('login').hidden=false};
 $('enter').onclick=()=>auth.signInWithEmailAndPassword($('email').value.trim(),$('pass').value).catch(()=>$('err').textContent='الإيميل أو كلمة السر غلط، أو الإعداد لسه ناقص.');
 $('out').onclick=()=>auth.signOut();
 auth.onAuthStateChanged(user=>{
-  if(stop)stop(); if(stopRoom)stopRoom(); stopRoom=0; rows={};
+  if(stop)stop(); if(stopRoom)stopRoom(); stopRoom=0; rows={}; seenM=seenR=null;
   $('list').textContent='';
   me=user&&user.uid;
   $('intro').hidden=!!me||seen; $('login').hidden=!!me||!seen; $('app').hidden=!me; $('compose').hidden=me===OWNER;
-  if(me)stopRoom=room.onSnapshot(q=>{rows={};q.forEach(d=>rows[d.id]=d.data());tick()},oops);
-  if(me)stop=(me===OWNER?col:col.where('uid','==',me)).onSnapshot(draw,oops);
+  if(me)stopRoom=room.onSnapshot(q=>{rows={};q.forEach(d=>rows[d.id]=d.data());watchR();tick()},oops);
+  if(me)stop=(me===OWNER?col:col.where('uid','==',me)).onSnapshot(q=>{watchM(q);draw(q)},oops);
 });
 
 async function send(title,story,need){
@@ -180,7 +206,79 @@ function draw(snap){
 const room=firebase.firestore().collection('r');
 let rows={},stopRoom=0;
 const opened=new Set();
-const P={[OWNER]:'خالد','6XnE8aZN5KOYkFpNWXDKihXVQ0M2':'صاصا','BrOORQEkJPTE5SG9NTAlElqJgtN2':'عبده'};
+const Q=['إيه أكتر حاجة ضايقتك الأسبوع ده؟','احكي عن حاجة أجلتها الأسبوع ده، وعملت إيه بدالها؟','إيه حاجة عملتها الأسبوع ده ومبسوط منها؟','آخر مرة اتضايقت من حد قريب، عملت إيه بعدها؟'];
+const question=()=>Q[Math.floor(Date.now()/604800000)%Q.length];
+function toast(text){const d=el('div',text,document.body);d.style.cssText='position:fixed;bottom:16px;right:16px;left:16px;margin:auto;max-width:420px;background:#ffc43d;color:#14213d;padding:12px;font-weight:600;z-index:9';setTimeout(()=>d.remove(),6000)}
+function notify(text){toast(text);try{if(window.Notification&&Notification.permission==='granted')new Notification('برقيات الإخوة',{body:text})}catch(e){}}
+let seenM=null,seenR=null;
+function watchM(snap){
+  const now={};
+  for(const d of snap.docs){const m=d.data(),l=m.chat[m.chat.length-1];now[d.ref.id]=[m.chat.length,m.st];
+    if(!seenM)continue;const o=seenM[d.ref.id];
+    if(!o){if(m.uid!==me)notify('📨 برقية جديدة من '+P[m.uid])}
+    else if(m.chat.length>o[0]&&l.by!==me)notify('💬 '+P[l.by]+' رد عليك');
+    else if(m.st!==o[1]&&me!==OWNER)notify('📬 برقيتك: '+m.st)}
+  seenM=now;
+}
+function watchR(){
+  const now={};
+  for(const [u,r] of Object.entries(rows)){now[u]=[r.cur?r.cur.a:0,r.shout?r.shout.at:0,r.ping?r.ping.at:0];
+    if(!seenR||u===me)continue;const o=seenR[u]||[0,0,0];
+    if(r.cur&&r.cur.a!==o[0])notify('📚 '+P[u]+' بدأ يذاكر، مين داخل معاه؟');
+    if(r.ping&&r.ping.at>Date.now()-60000&&r.ping.at!==o[2])notify(P[u]+' '+r.ping.text);
+    if(r.shout&&r.shout.at!==o[1]&&r.shout.to===me)notify('📣 '+P[u]+': '+r.shout.text)}
+  seenR=now;
+}
+$('bell').onclick=async()=>{
+  if(!window.Notification)return toast('المتصفح ده مش بيدعم الإشعارات، هتظهرلك جوه الصفحة بس');
+  toast(await Notification.requestPermission()==='granted'?'تمام، طول ما الصفحة مفتوحة هنبهك 🔔':'رفضت الإذن، هتظهرلك جوه الصفحة بس');
+};
+const TASKS=['ذاكر والموبايل في أوضة تانية 📵','ابدأ بأتقل مادة','حل ١٠ أسئلة من غير ما تبص في الإجابة','ذاكر ٢٥ دقيقة من غير ما تقوم','اشرح لنفسك الدرس بصوت عالي','رتّب مكتبك وبعدين ابدأ','ابدأ قبل ١٠ الصبح'];
+const WHEEL=['فويس بصوت مذيع نشرة: «عاجل، الكنبة انتصرت عليا، وبكرة هرد» 🎙️','ساعتين مذاكرة بكرة بدل ساعة 📚','اعزم الاتنين على حاجة ساقعة 🥤','٢٤ ساعة من غير ألعاب 🎮','انده صاحبيك «يا أستاذي» يومين 🎩','اشرح للشلة درس في ٥ دقايق 👨‍🏫'];
+const ping=text=>({ping:{text,at:Date.now()}});
+function extra(){
+  const t=day(),td=key(t),yd=key(day(1)),mine=rows[me]||{},X=$('extra');X.textContent='';
+  $('task').textContent=TASKS[Math.floor(t.getTime()/86400000)%TASKS.length];
+  $('spin').hidden=!(mine.log||[]).length||streak(me)>0||(mine.spin||{}).d===td;
+  $('spun').textContent=(mine.spin||{}).d===td?'حكم العجلة: '+mine.spin.t:'العجلة بتفتح لما حماسك يتصفّر 😈';
+  const logs=u=>(rows[u]||{}).log||[],first=Object.keys(P).flatMap(u=>logs(u).filter(x=>key(x.a)===td).map(x=>[u,x.a])).concat(Object.keys(P).filter(u=>(rows[u]||{}).cur&&key(rows[u].cur.a)===td).map(u=>[u,rows[u].cur.a])).sort((a,b)=>a[1]-b[1])[0];
+  el('p',first?'🌅 نادي الصاحيين: '+P[first[0]]+' أول واحد بدأ النهارده، الساعة '+clock(first[1]):'🌅 نادي الصاحيين: لسه الشلة كلها نايمة 😴',X);
+  const hrs=Math.floor(Object.keys(P).reduce((a,u)=>a+logs(u).reduce((b,x)=>b+x.m,0),0)/60),step=Math.min(10,Math.floor(hrs/10));
+  el('p','🗺️ رحلة الخروجة: '+'👣'.repeat(step)+'▫️'.repeat(10-step)+'🍔 ('+hrs+' من ١٠٠ ساعة)',X);
+  for(const u of Object.keys(P)){
+    const r=rows[u]||{},L=logs(u);
+    const medals=[[L.length,'🐣 أول خطوة'],[L.some(x=>{const h=new Date(x.a).getHours();return h>=3&&h<7}),'🌙 صحصح الفجر'],[L.some(x=>sum(u,x.a,x.a)>=180),'💪 ٣ ساعات في يوم'],[streak(u)>=7,'🔥 أسبوع حماس'],[L.reduce((a,x)=>a+x.m,0)>=600,'🏅 عشر ساعات']].filter(m=>m[0]).map(m=>m[1]);
+    el('p','🗄️ دولاب '+P[u]+': '+(medals.join('، ')||'فاضي بيصفّر'),X);
+    if(r.cant===td){el('p','🆘 '+P[u]+' مش قادر النهارده، حد يشده',X)}
+    if(r.spin&&r.spin.d===td)el('p','🎡 '+P[u]+' عليه: '+r.spin.t,X);
+    const v=r.promise;if(v&&(v.d===td||v.d===yd)){const ok=sum(u,v.d===td?t:day(1),v.d===td?t:day(1))>=v.h*60;el('p','🎯 '+P[u]+' وعد بـ '+v.h+' س '+(v.d===td?'النهارده: ':'امبارح: ')+(ok?'وفّى ✅':v.d===td?'لسه ⏳':'طلع كلام 🤡'),X)}
+    if(u!==me){
+      el('button','⚔️ أتحدى '+P[u]+' ساعتين',X).onclick=()=>save({duel:{to:u,at:Date.now()},...ping('بعت تحدي، افتح الصفحة ⚔️')}).then(()=>toast('التحدي اتبعت'));
+      const w=(mine.rescue||{}).w;if(sum(me,t,t)>=120&&w!==key(day(since()))&&sum(u,day(1),day(1))<60)el('button','🤲 أنقذ حماس '+P[u],X).onclick=()=>save({rescue:{to:u,d:yd,w:key(day(since()))},...ping('أنقذ حماس صاحبه 🤲')});
+    }
+    const d=r.duel;if(!d)continue;const a=(rows[d.to]||{}).duelAns,ans=a&&a.at===d.at?a:null;
+    if(!ans){el('p','⚔️ '+P[u]+' بيتحدى '+P[d.to]+'، مستنيين الرد',X);
+      if(d.to===me)for(const [txt,yes] of [['قبلت التحدي 💪',true],['ههرب 🐔',false]])el('button',txt,X).onclick=()=>save({duelAns:{at:d.at,yes,start:Date.now()}})}
+    else if(!ans.yes)el('p','🐔 '+P[d.to]+' هرب من تحدي '+P[u],X);
+    else{const end=ans.start+7200000,got=id=>logs(id).filter(x=>x.a>=ans.start&&x.a<end).reduce((q,x)=>q+Math.min(x.m,Math.floor((end-x.a)/60000)),0);
+      el('p','⚔️ '+P[u]+' '+got(u)+' د ضد '+P[d.to]+' '+got(d.to)+' د'+(Date.now()<end?' (شغال)':' (خلص)'),X)}
+  }
+  const exam=Object.values(rows).map(r=>r.exam).filter(Boolean).sort((a,b)=>b.at-a.at)[0];
+  if(exam){const n=Math.ceil((new Date(exam.d)-Date.now())/86400000);if(n>=0)el('h2','⏰ فاضل '+n+' يوم على الامتحان',X)}
+  for(const [field,head] of [['quips','🎤 القفشات'],['wins','📸 الإنجازات']]){
+    el('h3',head,X);const list=Object.keys(P).flatMap(u=>((rows[u]||{})[field]||[]).map(q=>({...q,u}))).sort((a,b)=>b.at-a.at);
+    for(const q of list.slice(0,15))el('p',P[q.u]+': '+q.t,X);if(!list.length)el('p','لسه فاضية',X);
+  }
+  if(mine.cap)el('p',Date.now()>=new Date('2027-08-01')?'⏳ رسالتك لنفسك: '+mine.cap:'⏳ كبسولتك مقفولة لحد ١ أغسطس ٢٠٢٧ 🔒',X);
+}
+$('spin').onclick=()=>{const t=WHEEL[Math.floor(Math.random()*WHEEL.length)];save({spin:{t,d:key(day())}});party('🎡');alert('حكم العجلة: '+t)};
+$('cant').onclick=()=>save({cant:key(day()),...ping('مش قادر النهارده، شدوا حيله 🆘')}).then(()=>toast('وصلتهم، إنت مش لوحدك 🤝'));
+$('vow').onclick=()=>{const h=+$('ph2').value;if(h>0)save({promise:{h,d:key(day())}})};
+$('setx').onclick=()=>{const d=$('exam').value;if(d)save({exam:{d,at:Date.now()}})};
+for(const [btn,input,field] of [['addq','quip','quips'],['addw','win','wins']])$(btn).onclick=()=>{const t=$(input).value.trim();if(t){save({[field]:[...((rows[me]||{})[field]||[]),{t,at:Date.now()}]});$(input).value=''}};
+$('setc').onclick=()=>{const c=$('cap').value.trim();if(c&&(!(rows[me]||{}).cap||confirm('فيه كبسولة قديمة، تبدلها؟'))){save({cap:c});$('cap').value=''}};
+$('sendq').onclick=()=>{const a=$('ans').value.trim();if(!a)return;send('سؤال الخميس',question()+'\n'+a,'اسمعني بس').then(()=>{$('ans').value='';party('🗓️')}).catch(oops)};
+const P={[OWNER]:'خالد','6XnE8aZN5KOYkFpNWXDKihXVQ0M2':'درش','BrOORQEkJPTE5SG9NTAlElqJgtN2':'عبده'};
 function party(icon){for(let i=0;i<20;i++){const b=el('span',icon,document.body);b.className='bit';b.style.left=Math.random()*95+'vw';b.style.animationDelay=Math.random()+'s';setTimeout(()=>b.remove(),3200)}}
 const day=(n=0)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
 const key=t=>new Date(t).toLocaleDateString('en-CA');
@@ -189,7 +287,7 @@ const clock=t=>new Date(t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-
 const since=()=>(day().getDay()+1)%7;
 const sum=(u,from,to)=>((rows[u]||{}).log||[]).filter(x=>key(x.a)>=key(from)&&key(x.a)<=key(to)).reduce((t,x)=>t+x.m,0);
 const best=(from,to)=>{const l=Object.keys(P).map(u=>[u,sum(u,from,to)]).sort((a,b)=>b[1]-a[1]);return l[0][1]>l[1][1]?l[0]:null};
-function streak(u){let n=0,safe={};for(let i=0;i<365;i++){const d=day(i);if(sum(u,d,d)>=60){n++;continue}if(!i)continue;const w=key(day(i+(d.getDay()+1)%7));if(safe[w])break;safe[w]=1}return n}
+function streak(u){let n=0,safe={};for(let i=0;i<365;i++){const d=day(i);if(sum(u,d,d)>=60||Object.values(rows).some(r=>r.rescue&&r.rescue.to===u&&r.rescue.d===key(d))){n++;continue}if(!i)continue;const w=key(day(i+(d.getDay()+1)%7));if(safe[w])break;safe[w]=1}return n}
 function tick(){
   if(!me)return;
   const t=day(),ws=day(since()),month=new Date(t.getFullYear(),t.getMonth(),1,12),half=t.getDate()>15?new Date(t.getFullYear(),t.getMonth(),16,12):month;
@@ -208,6 +306,11 @@ function tick(){
     const g=el('div','',B);g.style.cssText='display:flex;align-items:flex-end;gap:4px;height:50px';
     for(let n=6;n>=0;n--){const v=sum(u,day(n),day(n)),bar=el('i','',g);bar.title=fmt(v);bar.style.cssText='flex:1;background:#d62839;height:'+Math.max(3,Math.min(100,v/3))+'%'}
     if(r.cur)el('small','قاعد بيذاكر '+r.cur.subject+' دلوقتي 👀',B);
+    const h=r.shout;if(h&&h.to===me&&key(h.at)===key(t))el('p','📣 '+P[u]+' بيقولك: '+h.text,B);
+    if(u!==me){
+      if(r.cur&&!c)el('button','أنا داخل معاك 📚',B).onclick=()=>$('study').click();
+      for(const x of ['عاش يا وحش 👏','قوم يا عم ذاكر 😂','فين الكتاب يا فصيح؟ 📖','النية وصلت، فين الساعة؟ ⏰'])el('button',x,B).onclick=()=>save({shout:{to:u,text:x,at:Date.now()}}).then(()=>toast('اتبعتت لـ'+P[u]));
+    }
   });
   const all=Object.keys(P).reduce((a,u)=>a+sum(u,ws,t),0);
   el('p',all?'🎯 هدف الشلة: '+fmt(all)+' من ١٥ ساعة':'إيه يا رجالة؟ الكتب عملت إيه فيكم؟ 📕',B);
@@ -233,6 +336,17 @@ function tick(){
     for(const x of log)el('p',new Date(x.a).toLocaleDateString('ar-EG')+'، '+x.subject+'، من '+clock(x.a)+' لـ '+clock(x.b)+'، '+fmt(x.m),box);
     if(!log.length)el('p','فاضي، ولا حتى تراب 🕸️',box);
   }
+  const V=$('harvest');V.textContent='';
+  el('h2','🌾 حصاد الأسبوع اللي فات',V);
+  const from=day(since()+7),to=day(since()+1);
+  el('p',last?'الأول: '+P[last[0]]+' بـ '+fmt(last[1]):'مفيش أول، يا إما تعادل يا إما كلكم كنتوا في إجازة 🏖️',V);
+  const long=Object.keys(P).flatMap(u=>((rows[u]||{}).log||[]).filter(x=>key(x.a)>=key(from)&&key(x.a)<=key(to)).map(x=>[u,x.m])).sort((a,b)=>b[1]-a[1])[0];
+  if(long)el('p','أطول قعدة: '+P[long[0]]+'، '+fmt(long[1])+' من غير ما يهرب',V);
+  const up=Object.keys(P).map(u=>[u,sum(u,from,to)-sum(u,day(since()+14),day(since()+8))]).sort((a,b)=>b[1]-a[1])[0];
+  if(up[1]>0)el('p','الصاروخ 🚀: '+P[up[0]]+'، زاد '+fmt(up[1]),V);
+  $('ask').hidden=me===OWNER||![4,5].includes(t.getDay());
+  $('q').textContent=question();
+  extra();
   const D=$('diary');D.textContent='';
   el('h2','📒 دفترك النهارده: '+fmt(sum(me,t,t)),D);
   (mine.log||[]).filter(x=>key(x.a)===key(t)).forEach((x,i)=>el('p',(i+1)+'. '+x.subject+'، من '+clock(x.a)+' لـ '+clock(x.b)+'، '+fmt(x.m)+(x.want?' (كنت ناوي '+x.want+' س)':'')+(x.note?'، '+x.note:''),D));
