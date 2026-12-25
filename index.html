@@ -43,15 +43,16 @@ progress{width:100%;height:18px;accent-color:#d62839}
 <button id="seal">افتح<br>الظرف</button>
 </div>
 <div id="letter" class="card" hidden>
-<p><b>إزيك يا واد عمي! أني خالد 👋</b></p>
-<p>عارف إن ساعات الواحد بيبقى شايل حاجة ومش عارف يبدأ الكلام إزاي. فعملتلكم المكان ده.</p>
-<p>إهنه مفيش حد أحسن من حد، ومحدش هيديك محاضرة. اكتب اللي في جلبك زي ما هو. والشاطر مش اللي ما بيقعش، الشاطر اللي بيجول «يلا تاني».</p>
-<p><b>بيشتغل إزاي؟</b></p>
+<p><b>يا شباب، أنا خالد 👋</b></p>
+<p>أيوه أنا، مش حد تاني. عملت الحتة دي عشان لو حد فينا متلخبط في حاجة ما يفضلش ساكت ويقول «عادي».</p>
+<p>مفيش محاضرات ومفيش حد أحسن من حد. قول اللي عندك زي ما هو.</p>
 <ul>
-<li>📨 ابعت برقية: سمّي العملية، وقول محتاج حل ولا تفكير ولا سمع.</li>
-<li>💬 نتكلم جوه البرقية لحد ما تتحل.</li>
-<li>🚨 «الحقني» للطوارئ. مفيش إشعار بيوصلني، فلو الموضوع مستعجل رن عليا.</li>
-<li>🔒 برقياتك بنشوفها أنا وإنت بس.</li>
+<li>📨 عندك مشكلة؟ ابعتها برقية ونتكلم فيها.</li>
+<li>📚 هتذاكر؟ دوس «بسم الله» والعداد يحسبلك.</li>
+<li>👑 الأول بيختار لقبه، والباقي ينادوه بيه غصب عنهم.</li>
+<li>🍔 وفي عزومات بجد، مش كلام.</li>
+<li>🔒 برقيتك محدش بيشوفها غيرنا أنا وإنت. المذاكرة والترتيب بنشوفهم التلاتة.</li>
+<li>🚨 «الحقني» مش بيرن عندي، لو مستعجل كلمني.</li>
 </ul>
 <button id="go">أنا داخل 🤝</button>
 </div>
@@ -64,24 +65,29 @@ progress{width:100%;height:18px;accent-color:#d62839}
 </section>
 <section id="app" hidden>
 <h2 id="wins"></h2>
-<div class="card" id="boss">
-<svg viewBox="0 0 100 100" role="img" aria-label="الوحش كسلان"><path d="M15 90Q5 25 50 20T85 90Z" fill="#7b5ea7"/><path d="M28 48h16M56 48h16" stroke="#14213d" stroke-width="5"/><ellipse cx="50" cy="68" rx="9" ry="12" fill="#14213d"/><text x="70" y="20" font-size="18">💤</text></svg>
-<h2 id="lvl">الوحش كسلان</h2>
-<progress id="hp" max="300" value="300" aria-label="دم الوحش"></progress>
-<p>كل دقيقة مذاكرة من أي حد فينا بتنقص من دمه. إحنا التلاتة في فريق واحد.</p>
-<input id="subj" maxlength="30" placeholder="هتذاكر إيه؟">
-<select id="mins"><option value="10">١٠ دقايق (بس أبدأ)</option><option value="25">٢٥ دقيقة</option><option value="45">٤٥ دقيقة (يا جامد)</option></select>
-<button id="study">⚔️ أهجم</button>
-<button id="quit" hidden>ألغي</button>
-<div id="room"></div>
+<div class="card">
+<h2>📚 يلا نذاكر</h2>
+<input id="subj" maxlength="30" placeholder="المادة (لو حابب)">
+<input id="want" type="number" min="0.5" max="12" step="0.5" placeholder="ناوي كام ساعة؟">
+<input id="note" maxlength="80" placeholder="ملحوظة">
+<button id="study">بسم الله</button>
+<p id="now"></p>
 </div>
+<div class="card" id="pick" hidden>
+<h2 id="ph"></h2>
+<input id="nick" list="nicks" maxlength="25" placeholder="اختار أو اكتب لقبك">
+<datalist id="nicks"><option>كبير المجال<option>معلم المجال<option>عم الناس<option>الدكتور<option>الباشمهندس<option>الأسطورة<option>نمبر وان<option>الريس<option>وحش الكون<option>معالي الباشا</datalist>
+<button id="setn">ده لقبي</button>
+</div>
+<div class="card" id="board"></div>
+<div class="card" id="diary"></div>
 <div id="compose">
 <button id="sos">الحقني<br></button>
 <p style="text-align:center">دوس مطوّل ثانية ونص للطوارئ</p>
 <div class="card">
 <input id="title" maxlength="60" placeholder="اسم العملية">
 <select id="need"><option>عايز حل</option><option>فكّر معايا</option><option>اسمعني بس</option></select>
-<textarea id="story" rows="3" maxlength="1500" placeholder="احكي يا غالي، إيه اللي مضايجك؟"></textarea>
+<textarea id="story" rows="3" maxlength="1500" placeholder="احكي يا معلم، إيه اللي مضايقك؟"></textarea>
 <button id="send">ابعت البرقية</button>
 </div>
 </div>
@@ -144,7 +150,7 @@ function draw(snap){
     const c=el('article','',$('list'));c.className='card';
     el('span',m.st,c).className='stamp';
     el('h2',m.title,c);
-    el('small',m.from+'، '+m.need,c);
+    el('small',(P[m.uid]||m.from)+'، '+m.need,c);
     const chat=el('div','',c);chat.className='chat';
     el('p',m.story,chat);
     for(const x of m.chat){const p=el('p',x.text,chat);if(x.by===me)p.className='me'}
@@ -161,28 +167,62 @@ function draw(snap){
 
 const room=firebase.firestore().collection('r');
 let rows={},stopRoom=0;
+const P={[OWNER]:'خالد','6XnE8aZN5KOYkFpNWXDKihXVQ0M2':'صاصا','BrOORQEkJPTE5SG9NTAlElqJgtN2':'عبده'};
 function party(icon){for(let i=0;i<20;i++){const b=el('span',icon,document.body);b.className='bit';b.style.left=Math.random()*95+'vw';b.style.animationDelay=Math.random()+'s';setTimeout(()=>b.remove(),3200)}}
+const day=(n=0)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
+const key=t=>new Date(t).toLocaleDateString('en-CA');
+const fmt=m=>Math.floor(m/60)+' س و'+m%60+' د';
+const clock=t=>new Date(t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
+const since=()=>(day().getDay()+1)%7;
+const sum=(u,from,to)=>((rows[u]||{}).log||[]).filter(x=>key(x.a)>=key(from)&&key(x.a)<=key(to)).reduce((t,x)=>t+x.m,0);
+const top=(from,to)=>{const l=Object.keys(P).map(u=>[u,sum(u,from,to)]).sort((a,b)=>b[1]-a[1]);return l[0][1]>l[1][1]?l[0]:null};
+function streak(u){let n=0,safe={};for(let i=0;i<365;i++){const d=day(i);if(sum(u,d,d)>=60){n++;continue}if(!i)continue;const w=key(day(i+(d.getDay()+1)%7));if(safe[w])break;safe[w]=1}return n}
 function tick(){
   if(!me)return;
-  const sum=Object.values(rows).reduce((a,r)=>a+(r.total||0),0);
-  $('hp').value=300-sum%300;
-  $('lvl').textContent='الوحش كسلان، المستوى '+(Math.floor(sum/300)+1);
-  $('room').textContent='';
-  for(const r of Object.values(rows)){
-    if(r.end)el('p',r.name+' بيذاكر '+r.subject+(r.end>Date.now()?'، فاضل '+Math.ceil((r.end-Date.now())/60000)+' دقيقة':'، خلّص وجته!'),$('room'));
+  const t=day(),ws=day(since()),month=new Date(t.getFullYear(),t.getMonth(),1,12),half=t.getDate()>15?new Date(t.getFullYear(),t.getMonth(),16,12):month;
+  const mine=rows[me]||{},c=mine.cur;
+  $('study').textContent=c?'كفاية كده ✋':'بسم الله';
+  $('now').textContent=c?'العداد شغال من '+clock(c.a)+'، عدّى '+fmt(Math.floor((Date.now()-c.a)/60000)):'';
+  const B=$('board');B.textContent='';
+  el('h2','🏆 الترتيب',B);
+  const lead=top(t,t),last=top(day(since()+7),day(since()+1));
+  if(lead){const x=(rows[lead[0]]||{}).title;el('p','👑 متصدر النهارده: '+P[lead[0]]+(x&&x.d===key(t)?'، وممنوع تنده عليه غير «'+x.t+'»':''),B)}
+  if(last){const x=(rows[last[0]]||{}).wtitle;el('p','🦁 وحش الأسبوع اللي فات: '+P[last[0]]+(x&&x.w===key(ws)?'، اسمه طول الأسبوع «'+x.t+'»':''),B)}
+  Object.keys(P).sort((a,b)=>sum(b,ws,t)-sum(a,ws,t)).forEach((u,i)=>{
+    const r=rows[u]||{};
+    el('h3',['🥇','🥈','🥉'][i]+' '+P[u]+'  🔥'+streak(u),B);
+    el('p','النهارده '+fmt(sum(u,t,t))+' | الأسبوع '+fmt(sum(u,ws,t))+' | الشهر '+fmt(sum(u,month,t)),B);
+    const g=el('div','',B);g.style.cssText='display:flex;align-items:flex-end;gap:4px;height:50px';
+    for(let n=6;n>=0;n--){const v=sum(u,day(n),day(n)),bar=el('i','',g);bar.title=fmt(v);bar.style.cssText='flex:1;background:#d62839;height:'+Math.max(3,Math.min(100,v/3))+'%'}
+    if(r.cur)el('small','قاعد بيذاكر '+r.cur.subject+' دلوقتي 👀',B);
+  });
+  const all=Object.keys(P).reduce((a,u)=>a+sum(u,ws,t),0);
+  el('p',all?'🎯 هدف الشلة: '+fmt(all)+' من ١٥ ساعة':'إيه يا رجالة؟ الكتب عملت إيه فيكم؟ 📕',B);
+  for(const [name,from,min,prize] of [['نص الشهر',half,600,'حاجة بـ ١٠٠ جنيه'],['الشهر',month,1200,'أكلة بـ ٢٠٠ لـ ٢٥٠ من ريبابليك أو المطعم اللي يختاره']]){
+    const w=top(from,t);el('p','🍔 جايزة '+name+' ('+prize+'، وأقل حاجة '+min/60+' ساعة): '+(w&&w[1]>=min?P[w[0]]+' كسبانها لحد دلوقتي':'لسه محدش جابها'),B);
   }
-  const mine=rows[me]||{};
-  $('quit').hidden=!mine.end;
-  $('study').textContent=!mine.end?'⚔️ أهجم':mine.end>Date.now()?'⏳ شد حيلك':'🗡️ خلصت، اضرب الوحش';
+  const week=last&&last[0]===me&&(mine.wtitle||{}).w!==key(ws);
+  $('pick').hidden=!(week||lead&&lead[0]===me);
+  $('pick').dataset.w=week?key(ws):'';
+  $('ph').textContent=week?'كسبت الأسبوع اللي فات، نقّي لقبك 🦁':'إنت الأول النهارده، نقّي لقبك 👑';
+  const D=$('diary');D.textContent='';
+  el('h2','📒 دفترك النهارده: '+fmt(sum(me,t,t)),D);
+  (mine.log||[]).filter(x=>key(x.a)===key(t)).forEach((x,i)=>el('p',(i+1)+'. '+x.subject+'، من '+clock(x.a)+' لـ '+clock(x.b)+'، '+fmt(x.m)+(x.want?' (كنت ناوي '+x.want+' س)':'')+(x.note?'، '+x.note:''),D));
 }
-setInterval(tick,15000);
+setInterval(tick,30000);
 const save=d=>room.doc(me).set(d,{merge:true}).catch(oops);
 $('study').onclick=()=>{
-  const r=rows[me]||{};
-  if(!r.end){const m=+$('mins').value;save({name:auth.currentUser.email.split('@')[0],subject:$('subj').value.trim()||'حاجة سرية',mins:m,end:Date.now()+m*60000})}
-  else if(r.end<=Date.now()){save({end:0,total:(r.total||0)+r.mins});party('⚔️')}
+  const r=rows[me]||{},c=r.cur;
+  if(!c)return save({cur:{a:Date.now(),subject:$('subj').value.trim()||'حاجة سرية',want:$('want').value,note:$('note').value.trim()}});
+  let m=Math.floor((Date.now()-c.a)/60000);
+  if(m>180&&!confirm('إنت لسه صاحي؟ العداد بيقول '+fmt(m)+'. ذاكرتهم كلهم بجد؟ (Cancel يحسب ٣ ساعات بس)'))m=180;
+  save({cur:null,log:[...(r.log||[]),...(m?[{...c,m,b:c.a+m*60000}]:[])]});
+  if(m){party('📚');alert('عاش! '+fmt(m)+' اتسجلوا في دفترك.')}else alert('أقل من دقيقة؟ إنت فتحت الكتاب وقفلته يا فصيح 😂');
 };
-$('quit').onclick=()=>save({end:0});
+$('setn').onclick=()=>{
+  const v=$('nick').value.trim(),w=$('pick').dataset.w;if(!v)return;
+  save(w?{wtitle:{t:v,w}}:{title:{t:v,d:key(day())}});party('👑');
+};
 $('sos').oncontextmenu=e=>e.preventDefault();
 $('pass').onkeydown=e=>{if(e.key==='Enter')$('enter').click()};
 </script>
