@@ -1,4 +1,4 @@
-f<!doctype html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -20,12 +20,43 @@ button{font:600 15px 'Readex Pro',Tahoma;padding:10px 16px;margin:12px 0 0 6px;b
 .chat p{background:#fff;padding:6px 10px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .chat p.me{background:#ffe7ad}
 [hidden]{display:none!important}
+#seal{display:block;margin:40px auto;width:150px;height:150px;border-radius:50%;background:#d62839;color:#fff;border:6px double #fff;font:30px Lalezar;animation:beat 1.4s infinite}
+@keyframes beat{50%{scale:1.08}}
+#letter p{animation:up .6s both}
+#letter p:nth-of-type(2){animation-delay:.8s}#letter p:nth-of-type(3){animation-delay:1.6s}#letter p:nth-of-type(4){animation-delay:2.4s}#letter ul{animation:up .6s 3.2s both}#go{animation:up .6s 4s both}
+@keyframes up{from{opacity:0;translate:0 14px}}
+@media(prefers-reduced-motion:reduce){#intro *{animation:none!important}}
+#boss{text-align:center}#boss svg{width:130px;animation:float 2s ease-in-out infinite}
+@keyframes float{50%{translate:0 -10px;rotate:4deg}}
+progress{width:100%;height:18px;accent-color:#d62839}
+.bit{position:fixed;top:-30px;font-size:26px;pointer-events:none;animation:fall 2s linear forwards}
+@keyframes fall{to{translate:0 110vh;rotate:360deg}}
 </style>
 </head>
 <body>
 <main>
 <h1>برقيات الإخوة</h1>
-<section id="login" class="card">
+<section id="intro">
+<div id="cover" style="text-align:center">
+<h2>سري للغاية 🤫</h2>
+<p>الرسالة دي مبعوتة لشخصين بس في العالم.<br>ولو بتقراها يبقى إنت واحد منهم.</p>
+<button id="seal">افتح<br>الظرف</button>
+</div>
+<div id="letter" class="card" hidden>
+<p><b>إزيك يا واد عمي! أني خالد 👋</b></p>
+<p>عارف إن ساعات الواحد بيبقى شايل حاجة ومش عارف يبدأ الكلام إزاي. فعملتلكم المكان ده.</p>
+<p>إهنه مفيش حد أحسن من حد، ومحدش هيديك محاضرة. اكتب اللي في جلبك زي ما هو. والشاطر مش اللي ما بيقعش، الشاطر اللي بيجول «يلا تاني».</p>
+<p><b>بيشتغل إزاي؟</b></p>
+<ul>
+<li>📨 ابعت برقية: سمّي العملية، وقول محتاج حل ولا تفكير ولا سمع.</li>
+<li>💬 نتكلم جوه البرقية لحد ما تتحل.</li>
+<li>🚨 «الحقني» للطوارئ. مفيش إشعار بيوصلني، فلو الموضوع مستعجل رن عليا.</li>
+<li>🔒 برقياتك بنشوفها أنا وإنت بس.</li>
+</ul>
+<button id="go">أنا داخل 🤝</button>
+</div>
+</section>
+<section id="login" class="card" hidden>
 <input id="email" type="email" placeholder="الإيميل" dir="ltr">
 <input id="pass" type="password" placeholder="كلمة السر" dir="ltr">
 <button id="enter">ادخل غرفة العمليات</button>
@@ -33,13 +64,24 @@ button{font:600 15px 'Readex Pro',Tahoma;padding:10px 16px;margin:12px 0 0 6px;b
 </section>
 <section id="app" hidden>
 <h2 id="wins"></h2>
+<div class="card" id="boss">
+<svg viewBox="0 0 100 100" role="img" aria-label="الوحش كسلان"><path d="M15 90Q5 25 50 20T85 90Z" fill="#7b5ea7"/><path d="M28 48h16M56 48h16" stroke="#14213d" stroke-width="5"/><ellipse cx="50" cy="68" rx="9" ry="12" fill="#14213d"/><text x="70" y="20" font-size="18">💤</text></svg>
+<h2 id="lvl">الوحش كسلان</h2>
+<progress id="hp" max="300" value="300" aria-label="دم الوحش"></progress>
+<p>كل دقيقة مذاكرة من أي حد فينا بتنقص من دمه. إحنا التلاتة في فريق واحد.</p>
+<input id="subj" maxlength="30" placeholder="هتذاكر إيه؟">
+<select id="mins"><option value="10">١٠ دقايق (بس أبدأ)</option><option value="25">٢٥ دقيقة</option><option value="45">٤٥ دقيقة (يا جامد)</option></select>
+<button id="study">⚔️ أهجم</button>
+<button id="quit" hidden>ألغي</button>
+<div id="room"></div>
+</div>
 <div id="compose">
 <button id="sos">الحقني<br></button>
 <p style="text-align:center">دوس مطوّل ثانية ونص للطوارئ</p>
 <div class="card">
 <input id="title" maxlength="60" placeholder="اسم العملية">
 <select id="need"><option>عايز حل</option><option>فكّر معايا</option><option>اسمعني بس</option></select>
-<textarea id="story" rows="3" maxlength="1500" placeholder="احكي"></textarea>
+<textarea id="story" rows="3" maxlength="1500" placeholder="احكي يا غالي، إيه اللي مضايجك؟"></textarea>
 <button id="send">ابعت البرقية</button>
 </div>
 </div>
@@ -53,20 +95,25 @@ button{font:600 15px 'Readex Pro',Tahoma;padding:10px 16px;margin:12px 0 0 6px;b
 <script>
 // ===== حط بياناتك هنا =====
 const config={apiKey:"AIzaSyC_XRNuWmB7UQ9A4vdL8UvRFUt4zcfehpA",authDomain:"khale-4d68e.firebaseapp.com",projectId:"khale-4d68e",appId:"1:40275825097:web:94c047dcdc3fe800a21818"};
-const OWNER="uVouyMnDxPPbvDCKovRdlB9Imws2";firebase.initializeApp(config);
+const OWNER="uVouyMnDxPPbvDCKovRdlB9Imws2";
+// ==========================
+firebase.initializeApp(config);
 const auth=firebase.auth(), col=firebase.firestore().collection('m');
 const $=id=>document.getElementById(id);
 const el=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
 const oops=()=>alert('حصلت مشكلة، ما اتحفظتش. جرّب تاني.');
-let me,stop;
+let me,stop,seen=false;
+$('seal').onclick=()=>{$('cover').hidden=true;$('letter').hidden=false};
+$('go').onclick=()=>{seen=true;$('intro').hidden=true;$('login').hidden=false};
 
 $('enter').onclick=()=>auth.signInWithEmailAndPassword($('email').value.trim(),$('pass').value).catch(()=>$('err').textContent='الإيميل أو كلمة السر غلط، أو الإعداد لسه ناقص.');
 $('out').onclick=()=>auth.signOut();
 auth.onAuthStateChanged(user=>{
-  if(stop)stop();
+  if(stop)stop(); if(stopRoom)stopRoom(); stopRoom=0; rows={};
   $('list').textContent='';
   me=user&&user.uid;
-  $('login').hidden=!!me; $('app').hidden=!me; $('compose').hidden=me===OWNER;
+  $('intro').hidden=!!me||seen; $('login').hidden=!!me||!seen; $('app').hidden=!me; $('compose').hidden=me===OWNER;
+  if(me)stopRoom=room.onSnapshot(q=>{rows={};q.forEach(d=>rows[d.id]=d.data());tick()},oops);
   if(me)stop=(me===OWNER?col:col.where('uid','==',me)).onSnapshot(draw,oops);
 });
 
@@ -76,13 +123,13 @@ async function send(title,story,need){
 $('send').onclick=()=>{
   const t=$('title').value.trim(), s=$('story').value.trim();
   if(!t||!s)return alert('اكتب اسم العملية واحكي.');
-  send(t,s,$('need').value).then(()=>$('title').value=$('story').value='').catch(oops);
+  send(t,s,$('need').value).then(()=>party('📨')).then(()=>$('title').value=$('story').value='').catch(oops);
 };
 let timer;
 const cancel=()=>{clearTimeout(timer);$('sos').classList.remove('hold')};
 $('sos').onpointerdown=()=>{$('sos').classList.add('hold');timer=setTimeout(()=>{
   cancel(); if(navigator.vibrate)navigator.vibrate(200);
-  send('طوارئ','محتاجك دلوقتي، كلمني.','الحقني').catch(oops);
+  party('🚨');send('طوارئ','محتاجك دلوقتي، كلمني.','الحقني').catch(oops);
 },1500)};
 $('sos').onpointerup=$('sos').onpointerleave=$('sos').onpointercancel=cancel;
 
@@ -108,9 +155,36 @@ function draw(snap){
       i.value='';
       m.ref.update({chat:firebase.firestore.FieldValue.arrayUnion({by:me,text,at:Date.now()})}).catch(oops);
     };
-    if(m.st!=='اتحلت')el('button',me===OWNER?'أنا شغال عليها':'اتحلت، جدع',c).onclick=()=>m.ref.update({st:me===OWNER?'خالد شغال عليها':'اتحلت'}).catch(oops);
+    if(m.st!=='اتحلت')el('button',me===OWNER?'أنا شغال عليها':'اتحلت، جدع',c).onclick=()=>m.ref.update({st:me===OWNER?'خالد شغال عليها':'اتحلت'}).then(()=>party(me===OWNER?'💪':'🎉')).catch(oops);
   }
 }
+
+const room=firebase.firestore().collection('r');
+let rows={},stopRoom=0;
+function party(icon){for(let i=0;i<20;i++){const b=el('span',icon,document.body);b.className='bit';b.style.left=Math.random()*95+'vw';b.style.animationDelay=Math.random()+'s';setTimeout(()=>b.remove(),3200)}}
+function tick(){
+  if(!me)return;
+  const sum=Object.values(rows).reduce((a,r)=>a+(r.total||0),0);
+  $('hp').value=300-sum%300;
+  $('lvl').textContent='الوحش كسلان، المستوى '+(Math.floor(sum/300)+1);
+  $('room').textContent='';
+  for(const r of Object.values(rows)){
+    if(r.end)el('p',r.name+' بيذاكر '+r.subject+(r.end>Date.now()?'، فاضل '+Math.ceil((r.end-Date.now())/60000)+' دقيقة':'، خلّص وجته!'),$('room'));
+  }
+  const mine=rows[me]||{};
+  $('quit').hidden=!mine.end;
+  $('study').textContent=!mine.end?'⚔️ أهجم':mine.end>Date.now()?'⏳ شد حيلك':'🗡️ خلصت، اضرب الوحش';
+}
+setInterval(tick,15000);
+const save=d=>room.doc(me).set(d,{merge:true}).catch(oops);
+$('study').onclick=()=>{
+  const r=rows[me]||{};
+  if(!r.end){const m=+$('mins').value;save({name:auth.currentUser.email.split('@')[0],subject:$('subj').value.trim()||'حاجة سرية',mins:m,end:Date.now()+m*60000})}
+  else if(r.end<=Date.now()){save({end:0,total:(r.total||0)+r.mins});party('⚔️')}
+};
+$('quit').onclick=()=>save({end:0});
+$('sos').oncontextmenu=e=>e.preventDefault();
+$('pass').onkeydown=e=>{if(e.key==='Enter')$('enter').click()};
 </script>
 </body>
 </html>
