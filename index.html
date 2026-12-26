@@ -31,6 +31,23 @@ button{font:600 15px 'Readex Pro',Tahoma;padding:10px 16px;margin:12px 0 0 6px;b
 progress{width:100%;height:18px;accent-color:#d62839}
 .bit{position:fixed;top:-30px;font-size:26px;pointer-events:none;animation:fall 2s linear forwards}
 @keyframes fall{to{translate:0 110vh;rotate:360deg}}
+body{background:radial-gradient(circle at 80% 0,#2b4a8c,#0d1730 60%) fixed}
+main{max-width:1200px}#intro,#login{max-width:560px;margin-inline:auto}
+.page{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;align-items:start}
+.page>*,.page .card{margin:0;min-width:0}.page .card{border-radius:18px;border-top:6px solid #ffc43d;box-shadow:0 8px 24px #0006}
+button{border:0;border-radius:12px;box-shadow:0 4px 0 #b8860b}button:active{translate:0 3px;box-shadow:none}button:disabled{opacity:.45}
+input,textarea,select{border-radius:10px}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;justify-content:space-around;background:#0d1730;padding:6px;z-index:5}
+nav button{margin:0;padding:6px 8px;background:none;color:#eef3f8;box-shadow:none;font-size:13px}
+nav button.on{background:#ffc43d;color:#14213d}
+#app{padding-bottom:80px}
+@media(min-width:900px){nav{flex-direction:column;inset:120px 12px auto auto;width:150px;border-radius:16px;gap:6px}#app{padding:0 160px 0 0}}
+#ring{width:220px;height:220px;border-radius:50%;margin:12px auto;display:grid;place-items:center;background:conic-gradient(#d62839 var(--p,0%),#d5deea 0)}
+#ring b{width:180px;height:180px;border-radius:50%;background:#eef3f8;display:grid;place-items:center;font:44px Lalezar;direction:ltr}
+#study{display:block;margin:12px auto;font:30px Lalezar;padding:10px 48px;border-radius:40px}
+#wbox{position:relative;width:240px;margin:auto}#wbox::before{content:"▼";position:absolute;top:-18px;left:108px;font-size:26px;z-index:1}
+#wheel{width:240px;height:240px;border-radius:50%;border:6px solid #14213d;position:relative;transition:transform 4s cubic-bezier(.15,.7,.1,1);background:conic-gradient(#d62839 0 60deg,#ffc43d 0 120deg,#2a9d8f 0 180deg,#f4772e 0 240deg,#7b5ea7 0 300deg,#3a86ff 0)}
+#wheel span{position:absolute;inset:0;text-align:center;padding-top:20px;font-size:28px}
 </style>
 </head>
 <body>
@@ -238,6 +255,7 @@ const WHEEL=['فويس بصوت مذيع نشرة: «عاجل، الكنبة ا�
 const ping=text=>({ping:{text,at:Date.now()}});
 function extra(){
   const t=day(),td=key(t),yd=key(day(1)),mine=rows[me]||{},X=$('extra');X.textContent='';
+  $('duels').textContent='';el('h2','⚔️ تحدي الساعتين',$('duels'));
   $('task').textContent=TASKS[Math.floor(t.getTime()/86400000)%TASKS.length];
   $('spin').hidden=!(mine.log||[]).length||streak(me)>0||(mine.spin||{}).d===td;
   $('spun').textContent=(mine.spin||{}).d===td?'حكم العجلة: '+mine.spin.t:'العجلة بتفتح لما حماسك يتصفّر 😈';
@@ -253,15 +271,15 @@ function extra(){
     if(r.spin&&r.spin.d===td)el('p','🎡 '+P[u]+' عليه: '+r.spin.t,X);
     const v=r.promise;if(v&&(v.d===td||v.d===yd)){const ok=sum(u,v.d===td?t:day(1),v.d===td?t:day(1))>=v.h*60;el('p','🎯 '+P[u]+' وعد بـ '+v.h+' س '+(v.d===td?'النهارده: ':'امبارح: ')+(ok?'وفّى ✅':v.d===td?'لسه ⏳':'طلع كلام 🤡'),X)}
     if(u!==me){
-      el('button','⚔️ أتحدى '+P[u]+' ساعتين',X).onclick=()=>save({duel:{to:u,at:Date.now()},...ping('بعت تحدي، افتح الصفحة ⚔️')}).then(()=>toast('التحدي اتبعت'));
+      el('button','⚔️ أتحدى '+P[u]+' ساعتين',$('duels')).onclick=()=>save({duel:{to:u,at:Date.now()},...ping('بعت تحدي، افتح الصفحة ⚔️')}).then(()=>toast('التحدي اتبعت'));
       const w=(mine.rescue||{}).w;if(sum(me,t,t)>=120&&w!==key(day(since()))&&sum(u,day(1),day(1))<60)el('button','🤲 أنقذ حماس '+P[u],X).onclick=()=>save({rescue:{to:u,d:yd,w:key(day(since()))},...ping('أنقذ حماس صاحبه 🤲')});
     }
     const d=r.duel;if(!d)continue;const a=(rows[d.to]||{}).duelAns,ans=a&&a.at===d.at?a:null;
-    if(!ans){el('p','⚔️ '+P[u]+' بيتحدى '+P[d.to]+'، مستنيين الرد',X);
-      if(d.to===me)for(const [txt,yes] of [['قبلت التحدي 💪',true],['ههرب 🐔',false]])el('button',txt,X).onclick=()=>save({duelAns:{at:d.at,yes,start:Date.now()}})}
-    else if(!ans.yes)el('p','🐔 '+P[d.to]+' هرب من تحدي '+P[u],X);
+    if(!ans){el('p','⚔️ '+P[u]+' بيتحدى '+P[d.to]+'، مستنيين الرد',$('duels'));
+      if(d.to===me)for(const [txt,yes] of [['قبلت التحدي 💪',true],['ههرب 🐔',false]])el('button',txt,$('duels')).onclick=()=>save({duelAns:{at:d.at,yes,start:Date.now()}})}
+    else if(!ans.yes)el('p','🐔 '+P[d.to]+' هرب من تحدي '+P[u],$('duels'));
     else{const end=ans.start+7200000,got=id=>logs(id).filter(x=>x.a>=ans.start&&x.a<end).reduce((q,x)=>q+Math.min(x.m,Math.floor((end-x.a)/60000)),0);
-      el('p','⚔️ '+P[u]+' '+got(u)+' د ضد '+P[d.to]+' '+got(d.to)+' د'+(Date.now()<end?' (شغال)':' (خلص)'),X)}
+      el('p','⚔️ '+P[u]+' '+got(u)+' د ضد '+P[d.to]+' '+got(d.to)+' د'+(Date.now()<end?' (شغال)':' (خلص)'),$('duels'))}
   }
   const exam=Object.values(rows).map(r=>r.exam).filter(Boolean).sort((a,b)=>b.at-a.at)[0];
   if(exam){const n=Math.ceil((new Date(exam.d)-Date.now())/86400000);if(n>=0)el('h2','⏰ فاضل '+n+' يوم على الامتحان',X)}
@@ -277,6 +295,58 @@ $('vow').onclick=()=>{const h=+$('ph2').value;if(h>0)save({promise:{h,d:key(day(
 $('setx').onclick=()=>{const d=$('exam').value;if(d)save({exam:{d,at:Date.now()}})};
 for(const [btn,input,field] of [['addq','quip','quips'],['addw','win','wins']])$(btn).onclick=()=>{const t=$(input).value.trim();if(t){save({[field]:[...((rows[me]||{})[field]||[]),{t,at:Date.now()}]});$(input).value=''}};
 $('setc').onclick=()=>{const c=$('cap').value.trim();if(c&&(!(rows[me]||{}).cap||confirm('فيه كبسولة قديمة، تبدلها؟'))){save({cap:c});$('cap').value=''}};
+const COL={[OWNER]:'#ffc43d','6XnE8aZN5KOYkFpNWXDKihXVQ0M2':'#2a9d8f','BrOORQEkJPTE5SG9NTAlElqJgtN2':'#f4772e'};
+const on=u=>u===me||Date.now()-((rows[u]||{}).online||0)<150000;
+const beat=v=>{if(me)room.doc(me).set({online:v},{merge:true}).catch(()=>{})};
+setInterval(()=>beat(Date.now()),60000);
+addEventListener('pagehide',()=>beat(0));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat(Date.now())});
+auth.onAuthStateChanged(u=>{if(u)beat(Date.now())});
+$('out').addEventListener('click',()=>beat(0),true);
+const make=(tag,id,parent)=>{const e=el(tag,'',parent);e.id=id;return e};
+const study=$('study').closest('.card'),fun=$('task').closest('.card'),prizes=$('past').closest('.card'),titles=$('pick').previousElementSibling;
+const app=$('app'),nav=el('nav','',app),pages={};
+for(const [id,label] of [['home','🏠 الرئيسية'],['mail','📨 البرقيات'],['work','⏱️ المذاكرة'],['race','🏆 المنافسة'],['play','🎪 الملاهي']]){
+  const pg=make('div','p-'+id,app);pg.className='page';pg.hidden=id!=='home';
+  const b=el('button',label,nav);if(id==='home')b.className='on';
+  b.onclick=()=>{for(const k in pages){pages[k][0].hidden=k!==id;pages[k][1].className=k===id?'on':''}scrollTo(0,0)};
+  pages[id]=[pg,b];
+}
+const card=(page,id)=>{const c=make('div',id,pages[page][0]);c.className='card';return c};
+card('home','summary');
+pages.home[0].append($('bell'),$('ask'));
+pages.mail[0].append($('compose'),$('wins'),$('list'));
+pages.work[0].append(study,$('diary'),$('history'));
+card('race','duels');
+pages.race[0].prepend($('pick'),$('board'));
+pages.race[0].append(prizes,$('harvest'),titles);
+const wc=card('play','wc');el('h2','🎡 عجلة العقاب',wc);
+const wbox=make('div','wbox',wc),wheel=make('div','wheel',wbox);
+['🎙️','📚','🥤','🎮','🎩','👨‍🏫'].forEach((x,i)=>{el('span',x,wheel).style.rotate=(i*60+30)+'deg'});
+const spinHead=$('spin').previousElementSibling;wc.append($('spin'),$('spun'));spinHead.remove();
+pages.play[0].append(fun);
+for(const [i,w] of WHEEL.entries())el('small',(i+1)+'. '+w+' ',wc);
+let turns=0;
+$('spin').onclick=()=>{
+  const i=Math.floor(Math.random()*WHEEL.length);$('spin').disabled=true;turns+=6;
+  wheel.style.transform='rotate('+(turns*360-(i*60+30))+'deg)';
+  setTimeout(()=>{$('spin').disabled=false;save({spin:{t:WHEEL[i],d:key(day())}});party('🎡');alert('حكم العجلة: '+WHEEL[i])},4200);
+};
+const ring=make('div','ring',study),face=el('b','00:00:00',ring);study.insertBefore(ring,$('study'));
+function clockface(){
+  const c=(rows[me]||{}).cur,sec=c?Math.floor((Date.now()-c.a)/1000):0;
+  face.textContent=[sec/3600,sec/60%60,sec%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':');
+  ring.style.setProperty('--p',Math.min(100,sec/((c&&+c.want||1)*36))+'%');
+}
+setInterval(clockface,1000);
+function home(){
+  clockface();const H=$('summary'),t=day();H.textContent='';
+  el('h2','أهلًا يا '+P[me]+' 👋',H);
+  el('p','🔥 حماسك: '+streak(me)+' يوم',H);
+  el('p','⏱️ النهارده: '+fmt(sum(me,t,t)),H);
+  const l=best(t,t);el('p',l?'👑 المتصدر: '+P[l[0]]:'👑 الصدارة فاضية، مين هيخطفها؟',H);
+  for(const u of Object.keys(P)){const c=(rows[u]||{}).cur;el('p',(on(u)?'🔵 ':'⚪ ')+P[u]+(on(u)?' أونلاين':' أوفلاين')+(c?'، بيذاكر '+c.subject+' 📚':''),H).style.borderInlineStart='8px solid '+COL[u]}
+}
 $('sendq').onclick=()=>{const a=$('ans').value.trim();if(!a)return;send('سؤال الخميس',question()+'\n'+a,'اسمعني بس').then(()=>{$('ans').value='';party('🗓️')}).catch(oops)};
 const P={[OWNER]:'خالد','6XnE8aZN5KOYkFpNWXDKihXVQ0M2':'درش','BrOORQEkJPTE5SG9NTAlElqJgtN2':'عبده'};
 function party(icon){for(let i=0;i<20;i++){const b=el('span',icon,document.body);b.className='bit';b.style.left=Math.random()*95+'vw';b.style.animationDelay=Math.random()+'s';setTimeout(()=>b.remove(),3200)}}
@@ -301,7 +371,7 @@ function tick(){
   if(last){const x=(rows[last[0]]||{}).wtitle;el('p','🦁 وحش الأسبوع اللي فات: '+P[last[0]]+(x&&x.w===key(ws)?'، اسمه طول الأسبوع «'+x.t+'»':''),B)}
   Object.keys(P).sort((a,b)=>sum(b,ws,t)-sum(a,ws,t)).forEach((u,i)=>{
     const r=rows[u]||{};
-    el('h3',['🥇','🥈','🥉'][i]+' '+P[u]+'  🔥'+streak(u),B);
+    el('h3',['🥇','🥈','🥉'][i]+' '+(on(u)?'🔵 ':'⚪ ')+P[u]+'  🔥'+streak(u),B).style.borderInlineStart='8px solid '+COL[u];
     el('p','النهارده '+fmt(sum(u,t,t))+' | الأسبوع '+fmt(sum(u,ws,t))+' | الشهر '+fmt(sum(u,month,t)),B);
     const g=el('div','',B);g.style.cssText='display:flex;align-items:flex-end;gap:4px;height:50px';
     for(let n=6;n>=0;n--){const v=sum(u,day(n),day(n)),bar=el('i','',g);bar.title=fmt(v);bar.style.cssText='flex:1;background:#d62839;height:'+Math.max(3,Math.min(100,v/3))+'%'}
@@ -347,6 +417,7 @@ function tick(){
   $('ask').hidden=me===OWNER||![4,5].includes(t.getDay());
   $('q').textContent=question();
   extra();
+  home();
   const D=$('diary');D.textContent='';
   el('h2','📒 دفترك النهارده: '+fmt(sum(me,t,t)),D);
   (mine.log||[]).filter(x=>key(x.a)===key(t)).forEach((x,i)=>el('p',(i+1)+'. '+x.subject+'، من '+clock(x.a)+' لـ '+clock(x.b)+'، '+fmt(x.m)+(x.want?' (كنت ناوي '+x.want+' س)':'')+(x.note?'، '+x.note:''),D));
